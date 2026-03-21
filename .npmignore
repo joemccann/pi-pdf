@@ -1,0 +1,6 @@
+tests/
+.git/
+.gitignore
+*.pyc
+__pycache__/
+.DS_Store

@@ -1,0 +1,51 @@
+{
+  "name": "pi-pdf",
+  "version": "1.0.0",
+  "description": "PDF manipulation, processing, and management toolkit for Pi coding agent — extract text/tables, merge/split, fill forms, create PDFs, OCR, watermark, encrypt/decrypt, and more",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi",
+    "pi-coding-agent",
+    "extension",
+    "skill",
+    "pdf",
+    "pdf-processing",
+    "pdf-forms",
+    "pdf-merge",
+    "pdf-split",
+    "ocr"
+  ],
+  "author": "Joe McCann",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joemccann/pi-pdf.git"
+  },
+  "bugs": {
+    "url": "https://github.com/joemccann/pi-pdf/issues"
+  },
+  "homepage": "https://github.com/joemccann/pi-pdf#readme",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:unit": "node --test tests/unit/*.test.js",
+    "test:integration": "node --test tests/integration/*.test.js",
+    "lint": "eslint extensions/ tests/",
+    "check-deps": "node scripts/check-deps.js"
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": "*",
+    "@mariozechner/pi-ai": "*",
+    "@sinclair/typebox": "*"
+  },
+  "devDependencies": {},
+  "pi": {
+    "extensions": [
+      "./extensions/index.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  }
+}
