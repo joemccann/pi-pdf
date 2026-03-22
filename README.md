@@ -20,13 +20,13 @@ PDF manipulation, processing, and management toolkit for [Pi coding agent](https
 ## Installation
 
 ```bash
-pi install npm:pi-pdf
+pi install npm:@joemccann/pi-pdf
 ```
 
 Or for project-local installation:
 
 ```bash
-pi install -l npm:pi-pdf
+pi install -l npm:@joemccann/pi-pdf
 ```
 
 ### Prerequisites

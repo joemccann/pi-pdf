@@ -1,5 +1,5 @@
 {
-  "name": "pi-pdf",
+  "name": "@joemccann/pi-pdf",
   "version": "1.0.0",
   "description": "PDF manipulation, processing, and management toolkit for Pi coding agent — extract text/tables, merge/split, fill forms, create PDFs, OCR, watermark, encrypt/decrypt, and more",
   "type": "module",
@@ -40,6 +40,9 @@
     "@sinclair/typebox": "*"
   },
   "devDependencies": {},
+  "publishConfig": {
+    "access": "public"
+  },
   "pi": {
     "extensions": [
       "./extensions/index.ts"
