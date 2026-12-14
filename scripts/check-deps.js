@@ -5,7 +5,10 @@
  * Run with: node scripts/check-deps.js
  */
 
-import { execSync } from "node:child_process";
+import { execFileSync, execSync } from "node:child_process";
+import { readPython } from "./python-config.js";
+
+const python = readPython();
 
 const PYTHON_DEPS = [
   { name: "pypdf", import: "pypdf", required: true },
@@ -29,21 +32,21 @@ console.log("=== Python Dependencies ===\n");
 
 // Check Python
 try {
-  const pyVersion = execSync("python3 --version 2>&1", { encoding: "utf8" }).trim();
+  const pyVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
   console.log(`✓ ${pyVersion}`);
 } catch {
-  console.error("✗ python3 not found — install Python 3.9+");
+  console.error(`✗ ${python} not found — use /pdf-python in Pi to select a Python 3.9+ executable`);
   process.exit(1);
 }
 
 for (const dep of PYTHON_DEPS) {
   try {
-    execSync(`python3 -c "import ${dep.import}" 2>&1`, { encoding: "utf8" });
+    execFileSync(python, ["-c", `import ${dep.import}`], { encoding: "utf8", stdio: "pipe" });
     console.log(`✓ ${dep.name}`);
   } catch {
     const icon = dep.required ? "✗" : "○";
     const status = dep.required ? "REQUIRED" : "optional";
-    console.log(`${icon} ${dep.name} — ${status}, install: pip install ${dep.name}`);
+    console.log(`${icon} ${dep.name} — ${status}, install into the selected Python: ${python} -m pip install ${dep.name}`);
     if (dep.required) hasError = true;
   }
 }
@@ -63,7 +66,7 @@ console.log("");
 
 if (hasError) {
   console.error("Some required dependencies are missing. Install them with:");
-  console.error("  pip install pypdf pdfplumber");
+  console.error(`  ${python} -m pip install pypdf pdfplumber`);
   process.exit(1);
 } else {
   console.log("All required dependencies are available.");
