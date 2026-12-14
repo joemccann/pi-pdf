@@ -1,17 +1,59 @@
-import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
+import { getAgentDir, type ExtensionAPI } from "@mariozechner/pi-coding-agent";
 import { Type } from "@sinclair/typebox";
 import { StringEnum } from "@mariozechner/pi-ai";
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, isAbsolute } from "node:path";
+import { homedir } from "node:os";
+import { DEFAULT_PYTHON, getConfigPath, readPython, savePython } from "../scripts/python-config.js";
 import { fileURLToPath } from "node:url";
 
 // Resolve the package root for script paths
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = resolve(__dirname, "..");
 const SCRIPTS_DIR = resolve(PACKAGE_ROOT, "skills", "pdf", "scripts");
-// Use the configured interpreter for every PDF tool; fall back to the current PATH.
-const PYTHON = process.env.PI_PDF_PYTHON || "python3";
-
 export default function (pi: ExtensionAPI) {
+  const configPath = getConfigPath(getAgentDir());
+  let python = readPython(configPath);
+
+  pi.registerCommand("pdf-python", {
+    description: "Choose the Python interpreter for PDF tools",
+    handler: async (_args, ctx) => {
+      if (!ctx.hasUI) return;
+      const choice = await ctx.ui.select(`PDF Python (current: ${python})`, [
+        "Use python3 from PATH",
+        "Enter interpreter path",
+      ]);
+      if (!choice) return;
+
+      let selected = DEFAULT_PYTHON;
+      if (choice === "Enter interpreter path") {
+        const input = await ctx.ui.input("Absolute path to Python executable:", python === DEFAULT_PYTHON ? "" : python);
+        if (input === undefined) return;
+        selected = input.trim().replace(/^~(?=\/)/, homedir());
+        if (!isAbsolute(selected)) {
+          ctx.ui.notify("Enter an absolute path to the Python executable", "error");
+          return;
+        }
+      }
+
+      try {
+        if (selected !== DEFAULT_PYTHON) {
+          const result = await pi.exec(selected, ["-c", "import sys, pypdf, pdfplumber; assert sys.version_info >= (3, 9)"], {
+            timeout: 30_000,
+          });
+          if (result.code !== 0) {
+            ctx.ui.notify(`Python is missing required PDF libraries or is too old: ${result.stderr || result.stdout}`, "error");
+            return;
+          }
+        }
+        savePython(selected, configPath);
+        python = selected;
+        ctx.ui.notify(`PDF tools now use ${python}`, "info");
+      } catch (error) {
+        ctx.ui.notify(`Cannot use Python: ${String(error)}`, "error");
+      }
+    },
+  });
+
   // -------------------------------------------------------------------
   // Tool: pdf_info — Quick metadata and page count for a PDF
   // -------------------------------------------------------------------
@@ -58,7 +100,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 30_000,
       });
@@ -139,7 +181,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -229,7 +271,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -299,7 +341,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -402,7 +444,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -496,7 +538,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -567,7 +609,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -629,7 +671,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -728,7 +770,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec(PYTHON, ["-c", script], {
+      const result = await pi.exec(python, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -783,7 +825,7 @@ except Exception as e:
       const pages = params.pages || "";
 
       const result = await pi.exec(
-        PYTHON,
+        python,
         [
           resolve(SCRIPTS_DIR, "convert_pdf_to_images.py"),
           pdfPath,
@@ -837,7 +879,7 @@ except Exception as e:
           : pdfPath.replace(/\.pdf$/i, "_fields.json");
 
       const result = await pi.exec(
-        PYTHON,
+        python,
         [
           resolve(SCRIPTS_DIR, "extract_form_field_info.py"),
           pdfPath,
@@ -923,14 +965,14 @@ with open(${JSON.stringify(tmpJson)}, "w") as f:
 print("OK")
 `;
 
-      await pi.exec(PYTHON, ["-c", writeScript], {
+      await pi.exec(python, ["-c", writeScript], {
         signal,
         timeout: 10_000,
       });
 
       try {
         const result = await pi.exec(
-          PYTHON,
+          python,
           [
             resolve(SCRIPTS_DIR, "fill_fillable_fields.py"),
             pdfPath,

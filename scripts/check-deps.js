@@ -6,8 +6,9 @@
  */
 
 import { execFileSync, execSync } from "node:child_process";
+import { readPython } from "./python-config.js";
 
-const python = process.env.PI_PDF_PYTHON || "python3";
+const python = readPython();
 
 const PYTHON_DEPS = [
   { name: "pypdf", import: "pypdf", required: true },
@@ -34,7 +35,7 @@ try {
   const pyVersion = execFileSync(python, ["--version"], { encoding: "utf8" }).trim();
   console.log(`✓ ${pyVersion}`);
 } catch {
-  console.error(`✗ ${python} not found — set PI_PDF_PYTHON to a Python 3.9+ executable`);
+  console.error(`✗ ${python} not found — use /pdf-python in Pi to select a Python 3.9+ executable`);
   process.exit(1);
 }
 
