@@ -59,6 +59,22 @@ Check all dependencies:
 node scripts/check-deps.js
 ```
 
+### Use a dedicated Python environment
+
+By default, the extension runs `python3` from `PATH`. To use a Python environment with the PDF dependencies installed, set `PI_PDF_PYTHON` to its interpreter **before starting Pi**:
+
+```bash
+PI_PDF_PYTHON="/path/to/tools-env/bin/python3" pi
+```
+
+This setting applies to every PDF extension tool, including the form helpers. The dependency check uses the same interpreter:
+
+```bash
+PI_PDF_PYTHON="/path/to/tools-env/bin/python3" node scripts/check-deps.js
+```
+
+Use the interpreter itself, not an activation command or a directory. Paths containing spaces work; the extension passes the executable and arguments separately. For standalone skill scripts, invoke them with the same Python explicitly (for example, `"$PI_PDF_PYTHON" skills/pdf/scripts/check_fillable_fields.py file.pdf`).
+
 ## What's Included
 
 ### Extension Tools (10 tools)

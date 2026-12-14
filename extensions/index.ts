@@ -8,6 +8,8 @@ import { fileURLToPath } from "node:url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = resolve(__dirname, "..");
 const SCRIPTS_DIR = resolve(PACKAGE_ROOT, "skills", "pdf", "scripts");
+// Use the configured interpreter for every PDF tool; fall back to the current PATH.
+const PYTHON = process.env.PI_PDF_PYTHON || "python3";
 
 export default function (pi: ExtensionAPI) {
   // -------------------------------------------------------------------
@@ -56,7 +58,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 30_000,
       });
@@ -137,7 +139,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -227,7 +229,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -297,7 +299,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -400,7 +402,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -494,7 +496,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -565,7 +567,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -627,7 +629,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 60_000,
       });
@@ -726,7 +728,7 @@ except Exception as e:
     sys.exit(1)
 `;
 
-      const result = await pi.exec("python3", ["-c", script], {
+      const result = await pi.exec(PYTHON, ["-c", script], {
         signal,
         timeout: 120_000,
       });
@@ -781,7 +783,7 @@ except Exception as e:
       const pages = params.pages || "";
 
       const result = await pi.exec(
-        "python3",
+        PYTHON,
         [
           resolve(SCRIPTS_DIR, "convert_pdf_to_images.py"),
           pdfPath,
@@ -835,7 +837,7 @@ except Exception as e:
           : pdfPath.replace(/\.pdf$/i, "_fields.json");
 
       const result = await pi.exec(
-        "python3",
+        PYTHON,
         [
           resolve(SCRIPTS_DIR, "extract_form_field_info.py"),
           pdfPath,
@@ -921,14 +923,14 @@ with open(${JSON.stringify(tmpJson)}, "w") as f:
 print("OK")
 `;
 
-      await pi.exec("python3", ["-c", writeScript], {
+      await pi.exec(PYTHON, ["-c", writeScript], {
         signal,
         timeout: 10_000,
       });
 
       try {
         const result = await pi.exec(
-          "python3",
+          PYTHON,
           [
             resolve(SCRIPTS_DIR, "fill_fillable_fields.py"),
             pdfPath,

@@ -13,16 +13,16 @@ This guide covers essential PDF processing operations using Python libraries and
 
 ## Quick Setup
 
-Before using PDF tools, verify Python dependencies are available:
+Before using PDF tools, verify Python dependencies are available. If `PI_PDF_PYTHON` is set, use that interpreter for the extension and any standalone Python scripts; otherwise use `python3`:
 
 ```bash
-python3 -c "import pypdf; import pdfplumber; print('Core PDF libraries OK')"
+"${PI_PDF_PYTHON:-python3}" -c "import pypdf; import pdfplumber; print('Core PDF libraries OK')"
 ```
 
-If missing, install them:
+If missing, install them into the **same interpreter**:
 
 ```bash
-pip install pypdf pdfplumber reportlab pdf2image pytesseract pypdfium2
+"${PI_PDF_PYTHON:-python3}" -m pip install pypdf pdfplumber reportlab pdf2image pytesseract pypdfium2
 ```
 
 ## Quick Start
